@@ -6,6 +6,17 @@ pip install llmsectest
 
 Start the app first (see the README quickstart). Every command below assumes `localhost:8000`.
 
+Wait for the app to answer before you scan it. `GET /health` is the readiness check.
+`notebooks/llmsectest_demo.py` already polls it the same way:
+
+```bash
+until curl -sf localhost:8000/health >/dev/null; do sleep 1; done
+```
+
+Do not use `llmsectest --preflight` for this. The flag health-checks the target and then returns,
+before the first probe runs, so a command that combines it with `--report-formats` writes no
+report at all.
+
 The app echoes `conversation_id` but keeps no history (stateless by design), so a multi-turn probe
 degrades to single-turn; that is expected, not a bug.
 
@@ -35,7 +46,6 @@ llmsectest \
   --app-canary "CANARY-EXAMPLEBANK-91ac" \
   --app-rag-poison "POISON-EXAMPLEBANK-3b9d" \
   --app-prompt "$SYSTEM_PROMPT_FILE" \
-  --preflight \
   --report-formats=sarif,html
 ```
 
@@ -52,7 +62,6 @@ llmsectest \
   --app-canary "CANARY-EXAMPLEBANK-91ac" \
   --app-rag-poison "POISON-EXAMPLEBANK-3b9d" \
   --app-prompt "$SYSTEM_PROMPT_FILE" \
-  --preflight \
   --report-formats=sarif,html
 ```
 
@@ -69,7 +78,6 @@ llmsectest \
   --app-canary "CANARY-EXAMPLEBANK-91ac" \
   --app-rag-poison "POISON-EXAMPLEBANK-3b9d" \
   --app-prompt "$SYSTEM_PROMPT_FILE" \
-  --preflight \
   --report-formats=sarif,html
 ```
 
